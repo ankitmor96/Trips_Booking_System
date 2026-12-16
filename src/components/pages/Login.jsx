@@ -1,0 +1,74 @@
+import { useState } from "react"
+
+
+
+
+const Auth = () => {
+
+    const [isLogin,setLogin] = useState(true);
+
+    const [auth,setAuth] = useState({
+        Email:"",
+        Password:""
+    });
+
+    const [user,setUser] = useState("");
+
+    const handleChange = (field,e) => {
+        setAuth((p)=> {
+            return{
+                ...p,
+                [field]: e.target.value,
+            }
+        });
+    };
+
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+
+        
+    }
+
+
+    return(
+        <>
+
+        <h1>{isLogin ? "login" : "signup"}</h1>
+
+        <form onSubmit={handleSubmit}>
+            <label htmlFor="Email">Email : </label>
+            <input 
+            type="Email"
+            placeholder="enter email"
+            value={auth.Email}
+            onChange={(e)=> handleChange("Email",e)}
+            />
+            <br />
+            <br />
+             <label htmlFor="Password">Password : </label>
+            <input 
+            type="Email"
+            placeholder="enter Password"
+            value={auth.Password}
+            onChange={(e)=> handleChange("Password",e)}
+            />
+            <br />
+            <br />
+
+            <button type="submit">{isLogin ? "login" : "signup"}</button>
+
+
+            <button type="button">Continue With Google</button>
+
+            <button onClick={()=> setLogin(!isLogin)}>{isLogin ? "new user signup" : "alredy user ? login"}</button>
+
+
+        </form>
+        </>
+    )
+
+
+};
+
+export default Auth;

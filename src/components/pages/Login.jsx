@@ -1,22 +1,22 @@
 import { useState } from "react"
-
-
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
+import {firebaseAuth} from "../../config/firebase.js"
 
 
 const Auth = () => {
 
-    const [isLogin,setLogin] = useState(true);
+    const [isLogin, setLogin] = useState(true);
 
-    const [auth,setAuth] = useState({
-        Email:"",
-        Password:""
+    const [auth, setAuth] = useState({
+        Email: "",
+        Password: ""
     });
 
-    const [user,setUser] = useState("");
+    const [user, setUser] = useState("");
 
-    const handleChange = (field,e) => {
-        setAuth((p)=> {
-            return{
+    const handleChange = (field, e) => {
+        setAuth((p) => {
+            return {
                 ...p,
                 [field]: e.target.value,
             }
@@ -24,47 +24,82 @@ const Auth = () => {
     };
 
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        
-    }
+        if (isLogin) {
+            const result = await signInWithEmailAndPassword(
+                firebaseAuth,
+                auth.Email,
+                auth.Password
+            )
+
+            console.log("result", result);
+
+            setUser(result.user.email);
+
+        } else {
+            const result = await createUserWithEmailAndPassword(
+                firebaseAuth,
+                auth.Email,
+                auth.Password
+            )
+
+            console.log("result", result);
+
+            setUser(result.user.email);
+
+        }
 
 
-    return(
+    };
+
+    const handleWithGoogle = async () => {
+
+        const result = await signInWithPopup(
+            firebaseAuth,
+            googleAuthProvider
+        )
+
+        setUser(result.user.email);
+
+    };
+
+
+    return (
         <>
 
-        <h1>{isLogin ? "login" : "signup"}</h1>
+            <h1>{isLogin ? "login" : "signup"}</h1>
 
-        <form onSubmit={handleSubmit}>
-            <label htmlFor="Email">Email : </label>
-            <input 
-            type="Email"
-            placeholder="enter email"
-            value={auth.Email}
-            onChange={(e)=> handleChange("Email",e)}
-            />
-            <br />
-            <br />
-             <label htmlFor="Password">Password : </label>
-            <input 
-            type="Email"
-            placeholder="enter Password"
-            value={auth.Password}
-            onChange={(e)=> handleChange("Password",e)}
-            />
-            <br />
-            <br />
+            <form onSubmit={handleSubmit}>
+                <label htmlFor="Email">Email : </label>
+                <input
+                    type="Email"
+                    placeholder="enter email"
+                    value={auth.Email}
+                    onChange={(e) => handleChange("Email", e)}
+                />
+                <br />
+                <br />
+                <label htmlFor="Password">Password : </label>
+                <input
+                    type="Email"
+                    placeholder="enter Password"
+                    value={auth.Password}
+                    onChange={(e) => handleChange("Password", e)}
+                />
+                <br />
+                <br />
 
-            <button type="submit">{isLogin ? "login" : "signup"}</button>
-
-
-            <button type="button">Continue With Google</button>
-
-            <button onClick={()=> setLogin(!isLogin)}>{isLogin ? "new user signup" : "alredy user ? login"}</button>
+                <button type="submit">{isLogin ? "login" : "signup"}</button>
 
 
-        </form>
+                <button type="button" onClick={() => handleWithGoogle()}>Continue With Google</button>
+
+                <button onClick={() => setLogin(!isLogin)}>{isLogin ? "new user signup" : "alredy user ? login"}</button>
+
+
+            </form>
         </>
     )
 

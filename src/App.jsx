@@ -1,16 +1,22 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 import MainLayout from "./routes/MainLayout"
 import CarouselComponent from "./components/pages/Home"
-import Trips from "./components/pages/Trips";
+
 import TripDetails from "./components/pages/TripDetails";
 import Auth from "./components/pages/Login.jsx";
+import { lazy,Suspense } from "react";
+import Loader from "./components/ui/Loder.jsx";
+import Booking from "./components/pages/Booking.jsx";
+
+
+const Trips = lazy(() => import("./components/pages/Trips.jsx"));
 
 
 const App = () => {
   const router = createBrowserRouter([
     {
-      path:"/",
-      element:<MainLayout />,
+      path: "/",
+      element: <MainLayout />,
       children: [
         {
           index: true,
@@ -25,15 +31,24 @@ const App = () => {
           element: <TripDetails />
         },
         {
-          path:"auth",
+          path: "auth",
           element: <Auth />
+        },
+        {
+          path:"booking/:id",
+          element: <Booking />
         }
 
       ]
     }
   ]);
 
-  return <RouterProvider router={router}></RouterProvider>;
+  return (
+    <Suspense fallback={<Loader />}>
+    <RouterProvider router={router} />
+  </Suspense>
+  );
 };
+
 
 export default App;

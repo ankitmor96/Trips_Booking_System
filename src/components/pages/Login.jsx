@@ -1,11 +1,19 @@
 import { useState } from "react"
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
-import {firebaseAuth} from "../../config/firebase.js"
+import { firebaseAuth, googleAuthProvider } from "../../config/firebase.js"
+import { useNavigate } from "react-router-dom";
+import Loader from "../ui/Loder.jsx";
 
 
 const Auth = () => {
 
+    const navigate = useNavigate();
+
     const [isLogin, setLogin] = useState(true);
+
+    const [loding, setLoding] = useState(false);
+
+    
 
     const [auth, setAuth] = useState({
         Email: "",
@@ -27,34 +35,51 @@ const Auth = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (isLogin) {
-            const result = await signInWithEmailAndPassword(
-                firebaseAuth,
-                auth.Email,
-                auth.Password
-            )
+        setLoding(true);
+        
 
-            console.log("result", result);
+        try {
+            if (isLogin) {
+                const result = await signInWithEmailAndPassword(
+                    firebaseAuth,
+                    auth.Email,
+                    auth.Password
+                )
 
-            setUser(result.user.email);
+                console.log("result", result);
 
-        } else {
-            const result = await createUserWithEmailAndPassword(
-                firebaseAuth,
-                auth.Email,
-                auth.Password
-            )
+                setUser(result.user.email);
 
-            console.log("result", result);
+                navigate("/trips");
 
-            setUser(result.user.email);
+            } else {
+                const result = await createUserWithEmailAndPassword(
+                    firebaseAuth,
+                    auth.Email,
+                    auth.Password
+                )
 
+                console.log("result", result);
+
+                setUser(result.user.email);
+
+                navigate("/trips");
+
+            }
+
+        } catch (error) {
+
+            console.log(error.message);
+
+        } finally {
+            setLoding(false);
         }
-
 
     };
 
     const handleWithGoogle = async () => {
+
+        setLoding(true);
 
         const result = await signInWithPopup(
             firebaseAuth,
@@ -63,18 +88,22 @@ const Auth = () => {
 
         setUser(result.user.email);
 
+        navigate("/trips");
+
     };
 
 
     return (
         <>
 
+            <h1>{loding && <Loader />}</h1>
+
             <h1>{isLogin ? "login" : "signup"}</h1>
 
             <form onSubmit={handleSubmit}>
                 <label htmlFor="Email">Email : </label>
                 <input
-                    type="Email"
+                    type="email"
                     placeholder="enter email"
                     value={auth.Email}
                     onChange={(e) => handleChange("Email", e)}
@@ -83,7 +112,7 @@ const Auth = () => {
                 <br />
                 <label htmlFor="Password">Password : </label>
                 <input
-                    type="Email"
+                    type="password"
                     placeholder="enter Password"
                     value={auth.Password}
                     onChange={(e) => handleChange("Password", e)}

@@ -4,9 +4,10 @@ import CarouselComponent from "./components/pages/Home"
 
 import TripDetails from "./components/pages/TripDetails";
 import Auth from "./components/pages/Login.jsx";
-import { lazy,Suspense } from "react";
+import { lazy, Suspense } from "react";
 import Loader from "./components/ui/Loder.jsx";
 import Booking from "./components/pages/Booking.jsx";
+import ProtectedRoute from "./routes/ProtectedRoutes.jsx";
 
 
 const Trips = lazy(() => import("./components/pages/Trips.jsx"));
@@ -35,9 +36,14 @@ const App = () => {
           element: <Auth />
         },
         {
-          path:"booking/:id",
-          element: <Booking />
-        }
+          element: <ProtectedRoute />,
+          children: [
+            {
+              path: "booking/:id",
+              element: <Booking />
+            },
+          ],
+        },
 
       ]
     }
@@ -45,8 +51,8 @@ const App = () => {
 
   return (
     <Suspense fallback={<Loader />}>
-    <RouterProvider router={router} />
-  </Suspense>
+      <RouterProvider router={router} />
+    </Suspense>
   );
 };
 

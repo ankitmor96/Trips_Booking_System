@@ -13,7 +13,7 @@ const Auth = () => {
 
     const [loding, setLoding] = useState(false);
 
-    
+
 
     const [auth, setAuth] = useState({
         Email: "",
@@ -36,7 +36,7 @@ const Auth = () => {
         e.preventDefault();
 
         setLoding(true);
-        
+
 
         try {
             if (isLogin) {
@@ -96,39 +96,77 @@ const Auth = () => {
     return (
         <>
 
-            <h1>{loding && <Loader />}</h1>
+            <div
+                className="d-flex justify-content-center align-items-center min-vh-100 bg-light"
+                style={{ padding: "20px" }}
+            >
+                <div
+                    className="card shadow-lg border-0 rounded-4 p-4"
+                    style={{ width: "100%", maxWidth: "420px" }}
+                >
+                    <div className="card-body">
 
-            <h1>{isLogin ? "login" : "signup"}</h1>
+                        <h2 className="text-center fw-bold mb-4">
+                            {isLogin ? "Login" : "Signup"}
+                        </h2>
 
-            <form onSubmit={handleSubmit}>
-                <label htmlFor="Email">Email : </label>
-                <input
-                    type="email"
-                    placeholder="enter email"
-                    value={auth.Email}
-                    onChange={(e) => handleChange("Email", e)}
-                />
-                <br />
-                <br />
-                <label htmlFor="Password">Password : </label>
-                <input
-                    type="password"
-                    placeholder="enter Password"
-                    value={auth.Password}
-                    onChange={(e) => handleChange("Password", e)}
-                />
-                <br />
-                <br />
+                        {loding && <Loader />}
 
-                <button type="submit">{isLogin ? "login" : "signup"}</button>
+                        <form onSubmit={handleSubmit}>
 
+                            <label className="form-label fw-semibold">
+                                Email
+                            </label>
 
-                <button type="button" onClick={() => handleWithGoogle()}>Continue With Google</button>
+                            <input
+                                type="email"
+                                className="form-control mb-3"
+                                placeholder="Enter email"
+                                value={auth.Email}
+                                onChange={(e) => handleChange("Email", e)}
+                            />
 
-                <button onClick={() => setLogin(!isLogin)}>{isLogin ? "new user signup" : "alredy user ? login"}</button>
+                            <label className="form-label fw-semibold">
+                                Password
+                            </label>
 
+                            <input
+                                type="password"
+                                className="form-control mb-4"
+                                placeholder="Enter password"
+                                value={auth.Password}
+                                onChange={(e) => handleChange("Password", e)}
+                            />
 
-            </form>
+                            <button
+                                type="submit"
+                                className="btn btn-primary w-100 mb-3"
+                            >
+                                {isLogin ? "Login" : "Signup"}
+                            </button>
+
+                            <button
+                                type="button"
+                                className="btn btn-outline-danger w-100 mb-3"
+                                onClick={handleWithGoogle}
+                            >
+                                Continue With Google
+                            </button>
+
+                            <button
+                                type="button"
+                                className="btn btn-link w-100 text-decoration-none"
+                                onClick={() => setLogin(!isLogin)}
+                            >
+                                {isLogin
+                                    ? "New user? Signup"
+                                    : "Already user? Login"}
+                            </button>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
         </>
     )
 

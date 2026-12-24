@@ -10,9 +10,9 @@ import Button from "react-bootstrap/Button";
 
 function NavbarComponents() {
 
-  const {user} = useContext(authContext);
+  const { user } = useContext(authContext);
 
-  const handleLogout = async ()=>{
+  const handleLogout = async () => {
     await signOut(firebaseAuth);
   }
 
@@ -31,8 +31,15 @@ function NavbarComponents() {
             </Nav.Link>
 
             {user ? (
-              <button  variant="danger" className="rounded-pill px-4 ms-2" onClick={()=> handleLogout()} >Logout</button>
-            ):(
+              <>
+
+                <Nav.Link as={NavLink} to="/MyBooking">
+                  MyBooking
+                </Nav.Link>
+
+                <button variant="danger" className="rounded-pill px-4 ms-2" onClick={() => handleLogout()} >Logout</button>
+              </>
+            ) : (
               <Nav.Link as={NavLink} to="/auth">Login</Nav.Link>
             )}
 

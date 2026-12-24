@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import { trips } from "../../data/Trips";
 import { useContext, useEffect, useState } from "react";
 import {
@@ -29,6 +29,7 @@ const Booking = () => {
     const { user } = useContext(authContext);
 
     const [booking, setBooking] = useState({
+        id:user.uid,
         name: user.name,
         email: user.email,
         mobile: "",
@@ -37,6 +38,9 @@ const Booking = () => {
         total: trip.price,
         description: ""
     });
+
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         setBooking((prev) => {
@@ -78,6 +82,8 @@ const Booking = () => {
                 bookingData
             );
 
+            navigate("/trips");
+            
             console.log(AddBooking);
             console.log("Booking Successfully Saved");
 

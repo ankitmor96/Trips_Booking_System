@@ -1,6 +1,5 @@
-import { children, useEffect, useState } from "react";
-import { createContext } from "react";
-import {firebaseAuth} from "../config/firebase"
+import { createContext, useEffect, useState } from "react";
+import { firebaseAuth } from "../config/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 
 

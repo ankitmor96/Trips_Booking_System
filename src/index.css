@@ -1,0 +1,270 @@
+/* ==========================================================================
+   Wanderly — Design System Tokens & Base Foundation
+   Deep Ocean Blue · Warm Coral · Soft Sand · Warm Off-White
+   ========================================================================== */
+
+:root {
+  /* Primary: Deep Ocean Blue */
+  --w-ocean-950: #061829;
+  --w-ocean-900: #0a2540;
+  --w-ocean-800: #11365c;
+  --w-ocean-700: #1b4d7e;
+  --w-ocean-100: #e7eef5;
+  --w-ocean-50: #f2f6fa;
+
+  /* Secondary: Warm Coral */
+  --w-coral-700: #b84226;
+  --w-coral-600: #d65637;
+  --w-coral-500: #e86a4a;
+  --w-coral-400: #f08367;
+  --w-coral-50: #fdf1ed;
+
+  /* Accent: Soft Sand */
+  --w-sand-400: #cbb89d;
+  --w-sand-300: #dcccb6;
+  --w-sand-200: #e8dcc8;
+  --w-sand-100: #f4eee3;
+  --w-sand-50: #faf6f0;
+
+  /* Semantic Status */
+  --w-teal-700: #0d5c55;
+  --w-teal-600: #0f766e;
+  --w-teal-50: #e6f4f1;
+
+  --w-amber-700: #92400e;
+  --w-amber-50: #fef6e7;
+
+  --w-rose-700: #9f1239;
+  --w-rose-50: #fff1f2;
+
+  /* Neutrals */
+  --w-bg: #faf9f6;
+  --w-surface: #ffffff;
+  --w-border: #e6e2da;
+  --w-border-strong: #cfc9be;
+
+  --w-text: #171c22;
+  --w-text-secondary: #4a5562;
+  --w-text-muted: #6e7a88;
+  --w-text-inverse: #ffffff;
+
+  /* Compatibility Aliases */
+  --w-navy-900: var(--w-ocean-900);
+  --w-navy-800: var(--w-ocean-800);
+  --w-accent-600: var(--w-coral-600);
+  --w-accent-500: var(--w-coral-500);
+
+  /* Fonts */
+  --w-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
+  --w-font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+  /* Fluid Scale */
+  --w-text-hero: clamp(2.5rem, 5vw, 4.4rem);
+  --w-text-h1: clamp(2rem, 3.6vw, 3rem);
+  --w-text-h2: clamp(1.65rem, 2.7vw, 2.3rem);
+  --w-text-h3: clamp(1.2rem, 1.7vw, 1.45rem);
+
+  /* Layout */
+  --w-nav-height: 76px;
+  --w-section-y: clamp(3.5rem, 6vw, 5.5rem);
+  --w-container-max: 1320px;
+
+  /* Refined Radii (modern, restrained) */
+  --w-r-xs: 6px;
+  --w-r-sm: 8px;
+  --w-r-md: 12px;
+  --w-r-lg: 16px;
+  --w-r-xl: 20px;
+  --w-r-pill: 999px;
+
+  /* Layered Subtle Shadows */
+  --w-sh-xs: 0 1px 2px rgba(10, 37, 64, 0.05);
+  --w-sh-sm: 0 4px 14px -4px rgba(10, 37, 64, 0.08);
+  --w-sh-md: 0 14px 32px -10px rgba(10, 37, 64, 0.12);
+  --w-sh-lg: 0 24px 52px -14px rgba(10, 37, 64, 0.18);
+  --w-sh-coral: 0 10px 24px -8px rgba(232, 106, 74, 0.48);
+
+  /* Transitions */
+  --w-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --w-t-fast: 160ms;
+  --w-t-base: 260ms;
+  --w-t-slow: 520ms;
+
+  /* Bootstrap Alignment */
+  --bs-body-font-family: var(--w-font-sans);
+  --bs-body-color: var(--w-text);
+  --bs-body-bg: var(--w-bg);
+  --bs-primary: var(--w-ocean-900);
+  --bs-primary-rgb: 10, 37, 64;
+  --bs-border-color: var(--w-border);
+  --bs-link-color: var(--w-ocean-800);
+  --bs-link-hover-color: var(--w-coral-600);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--w-font-sans);
+  color: var(--w-text);
+  background-color: var(--w-bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--w-font-sans);
+  color: var(--w-text);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.w-serif {
+  font-family: var(--w-font-display);
+  letter-spacing: -0.015em;
+}
+
+.w-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+p {
+  color: var(--w-text-secondary);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  transition: color var(--w-t-fast) var(--w-ease);
+}
+
+:focus-visible {
+  outline: 2px solid var(--w-coral-500);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: rgba(232, 106, 74, 0.2);
+  color: var(--w-ocean-950);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--w-sand-50);
+}
+::-webkit-scrollbar-thumb {
+  background: #c8c1b5;
+  border-radius: 999px;
+  border: 2px solid var(--w-sand-50);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9aa3ae;
+}
+
+/* Keyframes */
+@keyframes w-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes w-ken-burns {
+  from {
+    transform: scale(1.01);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes w-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes w-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.w-spin {
+  animation: w-spin 0.85s linear infinite;
+}
+
+.w-skeleton {
+  background: linear-gradient(90deg, #ece8e1 25%, #f6f4ef 50%, #ece8e1 75%);
+  background-size: 200% 100%;
+  animation: w-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--w-r-sm);
+}
+
+/* Scroll Reveal */
+.w-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 620ms var(--w-ease),
+    transform 620ms var(--w-ease);
+}
+
+.w-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .w-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

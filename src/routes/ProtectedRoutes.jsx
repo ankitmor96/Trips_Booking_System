@@ -1,24 +1,21 @@
-import { useContext } from "react"
-import { authContext } from "../context/authContext"
-import { Navigate, Outlet } from "react-router-dom";
-
-
+import { useContext } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { authContext } from '../context/authContext';
+import Loader from '../components/ui/Loder';
 
 const ProtectedRoute = () => {
-    const {user,loading} = useContext(authContext);
+  const { user, loading } = useContext(authContext);
+  const location = useLocation();
 
-    if(loading){
-        return <h1 className="text-center fst-italic text-primary m-auto min-vh-100">
-            Checking Authentication....
-        </h1>;
-    }
+  if (loading) {
+    return <Loader label="Checking your account..." />;
+  }
 
+  if (user === null) {
+    return <Navigate to="/auth?mode=login" state={{ from: location }} replace />;
+  }
 
-    if(user === null){
-        return <Navigate to="/auth" replace />
-    }
-
-    return <Outlet />
+  return <Outlet />;
 };
 
 export default ProtectedRoute;

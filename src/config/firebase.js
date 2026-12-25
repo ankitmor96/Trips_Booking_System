@@ -15,11 +15,6 @@ const firebaseConfig = {
     measurementId: import.meta.env.VITE_YOUR_MEASUREMENT_ID
 };
 
-console.log(
-    "Firebase API Key:",
-    import.meta.env.VITE_YOUR_API_KEY
-);
-
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 

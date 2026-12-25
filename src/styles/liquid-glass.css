@@ -1,0 +1,1095 @@
+/* ==========================================================================
+   Wanderly — True Apple iOS-Inspired Liquid Glass Engine
+   Floating capsules · Photography refraction · Specular inner edge rims
+   ========================================================================== */
+
+:root {
+  --lg-blur: 22px;
+  --lg-blur-strong: 28px;
+  --lg-blur-dark: 20px;
+  --lg-sat: 195%;
+
+  /* Light Frosted Glass (visibly translucent over rich ambient canvas) */
+  --lg-light: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(255, 255, 255, 0.42) 100%
+  );
+  --lg-light-strong: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.56) 100%
+  );
+  --lg-light-hover: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(255, 255, 255, 0.64) 100%
+  );
+
+  /* Dark Smoked Ocean Glass (over photography) */
+  --lg-dark: linear-gradient(
+    150deg,
+    rgba(12, 34, 62, 0.46) 0%,
+    rgba(6, 20, 38, 0.62) 100%
+  );
+  --lg-dark-strong: linear-gradient(
+    150deg,
+    rgba(10, 28, 52, 0.58) 0%,
+    rgba(5, 16, 32, 0.72) 100%
+  );
+
+  /* Liquid Refractive CTAs */
+  --lg-coral: linear-gradient(
+    145deg,
+    rgba(247, 130, 94, 0.94) 0%,
+    rgba(218, 82, 50, 0.92) 100%
+  );
+  --lg-ocean: linear-gradient(
+    145deg,
+    rgba(22, 68, 118, 0.94) 0%,
+    rgba(9, 32, 58, 0.94) 100%
+  );
+
+  /* Illuminated Glass Borders & Specular Catchlights */
+  --lg-border: rgba(255, 255, 255, 0.72);
+  --lg-border-dark: rgba(255, 255, 255, 0.28);
+
+  --lg-rim-light:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 1px 0 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(10, 37, 64, 0.06);
+  --lg-rim-dark:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+
+  --lg-sh-light:
+    0 12px 32px -12px rgba(10, 37, 64, 0.22),
+    0 2px 8px -2px rgba(10, 37, 64, 0.06),
+    var(--lg-rim-light);
+  --lg-sh-light-lg:
+    0 24px 56px -16px rgba(10, 37, 64, 0.28),
+    0 4px 14px -4px rgba(10, 37, 64, 0.08),
+    var(--lg-rim-light);
+  --lg-sh-dark:
+    0 18px 44px -14px rgba(2, 10, 22, 0.48),
+    var(--lg-rim-dark);
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --lg-blur: 14px;
+    --lg-blur-strong: 18px;
+    --lg-blur-dark: 14px;
+    --lg-sat: 165%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. FIXED AMBIENT AURORA CANVAS (gives EVERY glass card real color to refract)
+   -------------------------------------------------------------------------- */
+body {
+  background-color: #dce6f1;
+}
+
+.w-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(52rem 36rem at 8% 8%, rgba(45, 118, 178, 0.36), transparent 62%),
+    radial-gradient(46rem 34rem at 92% 10%, rgba(232, 106, 74, 0.28), transparent 60%),
+    radial-gradient(52rem 36rem at 76% 52%, rgba(24, 134, 128, 0.24), transparent 62%),
+    radial-gradient(56rem 40rem at 18% 72%, rgba(226, 188, 146, 0.38), transparent 64%),
+    radial-gradient(48rem 34rem at 54% 96%, rgba(16, 72, 132, 0.26), transparent 62%),
+    linear-gradient(155deg, #e7eef6 0%, #f3efe9 48%, #dce7f2 100%);
+}
+
+/* Let sections stay open so ambient colors shine clearly through glass */
+.w-section,
+.w-section-white,
+.w-section-sand {
+  background: transparent;
+  border: none;
+}
+
+.w-section-sand {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(232, 212, 188, 0.26) 50%,
+      rgba(255, 255, 255, 0.12) 100%
+    );
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   2. FLOATING APPLE iOS CAPSULE NAVBAR
+   -------------------------------------------------------------------------- */
+.w-nav {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  height: 64px;
+  max-width: 1320px;
+  margin-inline: auto;
+  border-radius: 999px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  backdrop-filter: blur(var(--lg-blur-strong)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur-strong)) saturate(var(--lg-sat));
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 14px 36px -14px rgba(6, 24, 41, 0.28),
+    var(--lg-rim-light);
+  padding-inline: 0.4rem;
+}
+
+.w-nav .w-container {
+  padding-inline: 0.85rem;
+}
+
+@media (min-width: 768px) {
+  .w-nav {
+    top: 16px;
+    left: 24px;
+    right: 24px;
+    height: 68px;
+  }
+  .w-nav .w-container {
+    padding-inline: 1.15rem;
+  }
+}
+
+.w-nav.is-scrolled {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+  box-shadow:
+    0 18px 42px -14px rgba(6, 24, 41, 0.3),
+    var(--lg-rim-light);
+}
+
+.w-nav.is-over-hero {
+  background: var(--lg-dark);
+  border-color: var(--lg-border-dark);
+  box-shadow: var(--lg-sh-dark);
+}
+
+/* Offset main content below floating navbar for non-hero pages */
+.w-main {
+  padding-top: 0;
+}
+
+.w-nav-link {
+  border-radius: 999px;
+  padding: 0.48rem 0.95rem;
+}
+
+.w-nav-link.active {
+  background: rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 4px 12px -4px rgba(10, 37, 64, 0.16),
+    inset 0 1px 0 #ffffff;
+}
+.w-nav-link.active::after {
+  display: none;
+}
+
+.w-nav.is-over-hero .w-nav-link.active {
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.w-profile-btn {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(16px) saturate(185%);
+  -webkit-backdrop-filter: blur(16px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: var(--lg-sh-light);
+}
+
+.w-nav.is-over-hero .w-profile-btn {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  box-shadow: var(--lg-rim-dark);
+}
+
+.w-profile-menu {
+  background: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(244, 248, 252, 0.64) 100%
+  );
+  backdrop-filter: blur(var(--lg-blur-strong)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur-strong)) saturate(var(--lg-sat));
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 20px;
+  box-shadow: var(--lg-sh-light-lg);
+}
+
+.w-nav-toggle {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* --------------------------------------------------------------------------
+   3. BUTTONS, BADGES & CHIPS (Liquid Capsule Feel)
+   -------------------------------------------------------------------------- */
+.w-btn {
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.w-btn-coral {
+  background: var(--lg-coral);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+  box-shadow:
+    0 12px 28px -10px rgba(218, 82, 50, 0.62),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.52);
+}
+
+.w-btn-ocean {
+  background: var(--lg-ocean);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  box-shadow:
+    0 12px 26px -10px rgba(10, 37, 64, 0.55),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.34);
+}
+
+.w-btn-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    0 10px 26px -10px rgba(2, 10, 22, 0.4),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+}
+
+.w-btn-outline {
+  background: var(--lg-light);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 6px 18px -8px rgba(10, 37, 64, 0.2),
+    0 0 0 1px rgba(10, 37, 64, 0.1),
+    var(--lg-rim-light);
+}
+
+/* Specular diagonal glint on hover */
+.w-btn-coral::before,
+.w-btn-ocean::before,
+.w-btn-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(255, 255, 255, 0.34) 48%,
+    rgba(255, 255, 255, 0) 74%
+  );
+  transform: translateX(-120%);
+  transition: transform 600ms var(--w-ease);
+  pointer-events: none;
+  z-index: -1;
+}
+.w-btn-coral:hover:not(:disabled)::before,
+.w-btn-ocean:hover:not(:disabled)::before,
+.w-btn-glass:hover:not(:disabled)::before {
+  transform: translateX(120%);
+}
+
+.w-badge {
+  border-radius: 999px;
+}
+
+.w-badge-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.44) 100%
+  );
+  backdrop-filter: blur(16px) saturate(200%);
+  -webkit-backdrop-filter: blur(16px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  color: var(--w-ocean-950);
+  box-shadow:
+    0 6px 16px -6px rgba(6, 24, 41, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.w-chip {
+  background: var(--lg-light);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 4px 12px -6px rgba(10, 37, 64, 0.16),
+    var(--lg-rim-light);
+}
+.w-chip.is-active {
+  background: var(--lg-ocean);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   4. HOME HERO & FLOATING GLASS SEARCH CONSOLE
+   -------------------------------------------------------------------------- */
+.w-hero {
+  margin-top: 0;
+  min-height: min(90vh, 780px);
+}
+
+.w-hero-content {
+  padding-top: 7.5rem;
+  padding-bottom: 6.25rem;
+}
+
+.w-hero-kicker {
+  background: var(--lg-dark);
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: var(--lg-sh-dark);
+}
+
+.w-hero-caption {
+  background: var(--lg-dark);
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: var(--lg-sh-dark);
+}
+
+.w-search-dock {
+  margin-top: -3.6rem;
+}
+
+.w-search-bar {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.44) 100%
+  );
+  backdrop-filter: blur(var(--lg-blur-strong)) saturate(200%);
+  -webkit-backdrop-filter: blur(var(--lg-blur-strong)) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 26px;
+  box-shadow:
+    0 28px 60px -16px rgba(6, 24, 41, 0.34),
+    var(--lg-rim-light);
+}
+
+/* Grid overflow protection + perfect bento symmetry */
+.w-trips-layout > *,
+.w-trips-grid > * {
+  min-width: 0;
+}
+
+@media (min-width: 992px) {
+  .w-bento-tile:nth-child(4) {
+    grid-column: span 1;
+  }
+}
+
+/* Fix input icon stacking above backdrop-filtered inputs */
+.w-input-icon,
+.w-input-action {
+  z-index: 3;
+  color: var(--w-ocean-700);
+}
+
+/* --------------------------------------------------------------------------
+   5. PHOTO-FORWARD LIQUID GLASS TRIP CARDS (Home, Trips, Related)
+   -------------------------------------------------------------------------- */
+.w-trip-card-lg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  min-width: 0;
+  height: 430px;
+  min-height: 400px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  background-color: var(--w-ocean-950);
+  box-shadow:
+    0 18px 42px -16px rgba(6, 24, 41, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition:
+    transform 320ms var(--w-ease),
+    box-shadow 320ms var(--w-ease);
+}
+
+.w-trip-card-lg:hover {
+  transform: translateY(-6px);
+  box-shadow:
+    0 28px 58px -16px rgba(6, 24, 41, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.w-trip-card-photo-link {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.w-trip-card-bg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms var(--w-ease);
+}
+
+.w-trip-card-lg:hover .w-trip-card-bg {
+  transform: scale(1.07);
+}
+
+.w-trip-card-top {
+  position: absolute;
+  top: 0.95rem;
+  left: 0.95rem;
+  right: 0.95rem;
+  z-index: 3;
+}
+
+/* Floating Smoked Liquid Glass Slab inside bottom of photo card */
+.w-trip-card-glass-body {
+  position: relative;
+  z-index: 2;
+  margin: 0.75rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: linear-gradient(
+    152deg,
+    rgba(10, 30, 56, 0.48) 0%,
+    rgba(6, 18, 34, 0.64) 100%
+  );
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: var(--lg-sh-dark);
+  color: #ffffff;
+}
+
+.w-trip-card-glass-body .w-trip-card-loc {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.w-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.w-trip-card-glass-body .w-trip-card-title {
+  color: #ffffff;
+  font-size: 1.08rem;
+  margin-bottom: 0.3rem;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.22);
+}
+.w-trip-card-glass-body .w-trip-card-title a:hover {
+  color: #ffd5c6;
+}
+
+.w-trip-card-glass-body .w-trip-card-duration {
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 0.75rem;
+}
+
+.w-trip-card-glass-body .w-trip-card-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding-top: 0.7rem;
+}
+
+.w-trip-card-glass-body .w-trip-price-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.w-trip-card-glass-body .w-trip-price-val {
+  color: #ffffff;
+}
+
+.w-heart-btn {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(255, 255, 255, 0.38) 100%
+  );
+  backdrop-filter: blur(16px) saturate(200%);
+  -webkit-backdrop-filter: blur(16px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 8px 20px -6px rgba(6, 24, 41, 0.32),
+    inset 0 1px 0 #ffffff;
+}
+
+/* Bento & Experience Tiles — Floating Glass Overlay Slabs */
+.w-bento-tile {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 18px 42px -16px rgba(6, 24, 41, 0.32);
+}
+
+.w-bento-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 24, 41, 0.04) 0%,
+    rgba(6, 24, 41, 0.08) 55%,
+    rgba(6, 24, 41, 0.72) 100%
+  );
+  padding: 0.85rem;
+}
+
+.w-bento-place,
+.w-bento-title,
+.w-bento-price {
+  position: relative;
+  z-index: 2;
+  padding-inline: 0.35rem;
+}
+
+.w-exp-card {
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 18px 42px -16px rgba(6, 24, 41, 0.32);
+}
+
+.w-exp-content {
+  padding: 1.15rem 1.25rem;
+  border-radius: 18px;
+  background: var(--lg-dark);
+  backdrop-filter: blur(18px) saturate(185%);
+  -webkit-backdrop-filter: blur(18px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: var(--lg-sh-dark);
+}
+
+.w-feature-card {
+  background: var(--lg-light);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 22px;
+  box-shadow: var(--lg-sh-light);
+}
+.w-feature-card:hover {
+  background: var(--lg-light-hover);
+  box-shadow: var(--lg-sh-light-lg);
+}
+
+.w-spotlight {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 28px 64px -18px rgba(6, 24, 41, 0.48);
+}
+
+.w-spotlight-mini {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 16px;
+  box-shadow: var(--lg-rim-dark);
+}
+
+.w-cta-banner {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 28px 64px -18px rgba(6, 24, 41, 0.45);
+}
+
+.w-cta-banner-content {
+  background: var(--lg-dark);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 24px;
+  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  box-shadow: var(--lg-sh-dark);
+}
+
+/* --------------------------------------------------------------------------
+   6. TESTIMONIALS INFINITE MARQUEE — Glass Cards over Destination Photography
+   -------------------------------------------------------------------------- */
+.w-marquee-section {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(4rem, 7vw, 6rem);
+}
+
+.w-marquee-bg-img {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+  filter: blur(6px) saturate(1.25);
+  transform: scale(1.03);
+  z-index: 0;
+}
+
+.w-marquee-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40rem 24rem at 18% 20%, rgba(232, 106, 74, 0.28), transparent 62%),
+    linear-gradient(155deg, rgba(8, 28, 52, 0.62) 0%, rgba(6, 20, 38, 0.72) 100%);
+  z-index: 1;
+}
+
+.w-quote-card {
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+  backdrop-filter: blur(var(--lg-blur)) saturate(190%);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 22px;
+  box-shadow:
+    0 18px 44px -14px rgba(2, 10, 22, 0.45),
+    var(--lg-rim-dark);
+  color: #ffffff;
+}
+
+.w-quote-card:hover {
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.56);
+}
+
+.w-quote-text {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.w-quote-author {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   7. TRIPS PAGE BANNER & FILTER SIDEBAR
+   -------------------------------------------------------------------------- */
+.w-page-banner {
+  padding-top: 7rem;
+  padding-bottom: 3.4rem;
+}
+
+.w-page-banner img {
+  opacity: 0.42;
+}
+
+.w-page-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(150deg, rgba(6, 24, 41, 0.62) 0%, rgba(10, 37, 64, 0.48) 100%);
+  z-index: 1;
+}
+
+.w-filter-sidebar,
+.w-panel,
+.w-sticky-book,
+.w-meta-box,
+.w-booking-card {
+  background: var(--lg-light-strong);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: var(--lg-sh-light);
+}
+
+.w-filter-sidebar,
+.w-panel,
+.w-sticky-book,
+.w-booking-card {
+  border-radius: 22px;
+}
+
+.w-meta-box {
+  border-radius: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   8. TRIP DETAILS — Floating Hero Glass Slab & Panels
+   -------------------------------------------------------------------------- */
+.w-detail-page-wrap {
+  padding-top: 6.4rem;
+  padding-bottom: 5.5rem;
+}
+
+.w-glass-pill-bar {
+  background: var(--lg-light);
+  backdrop-filter: blur(16px) saturate(185%);
+  -webkit-backdrop-filter: blur(16px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: 999px;
+  padding: 0.48rem 1rem;
+  box-shadow: var(--lg-sh-light);
+}
+
+.w-detail-hero {
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: var(--lg-sh-light-lg);
+}
+
+@media (max-width: 767.98px) {
+  .w-detail-hero {
+    aspect-ratio: auto;
+    min-height: 410px;
+    max-height: none;
+  }
+
+  .w-detail-hero img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  .w-detail-hero-glass {
+    padding: 1rem 1.05rem;
+  }
+}
+
+.w-detail-hero-overlay {
+  padding: clamp(1rem, 2.6vw, 1.75rem);
+  background: linear-gradient(180deg, rgba(6, 24, 41, 0.04) 40%, rgba(6, 24, 41, 0.42) 100%);
+}
+
+.w-detail-hero-glass {
+  width: 100%;
+  max-width: 780px;
+  padding: clamp(1.15rem, 2.5vw, 1.75rem);
+  border-radius: 20px;
+  background: var(--lg-dark);
+  backdrop-filter: blur(22px) saturate(195%);
+  -webkit-backdrop-filter: blur(22px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: var(--lg-sh-dark);
+}
+
+.w-itinerary-item {
+  background: var(--lg-light);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 16px;
+  box-shadow: var(--lg-sh-light);
+}
+
+.w-highlight-item,
+.w-booking-facts {
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  border-radius: 14px;
+}
+
+.w-mobile-book-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.84) 100%);
+  backdrop-filter: blur(24px) saturate(195%);
+  -webkit-backdrop-filter: blur(24px) saturate(195%);
+  border-top: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 -10px 30px -12px rgba(6, 24, 41, 0.24);
+}
+
+/* --------------------------------------------------------------------------
+   9. BOOKING PAGE — Full-Bleed Blurred Trip Photo Backdrop
+   -------------------------------------------------------------------------- */
+.w-booking-backdrop-section {
+  position: relative;
+  min-height: calc(100vh - 60px);
+  padding-top: 6.75rem;
+  padding-bottom: 4.5rem;
+  overflow: hidden;
+}
+
+.w-booking-backdrop-img {
+  position: absolute;
+  inset: -16px;
+  width: calc(100% + 32px);
+  height: calc(100% + 32px);
+  object-fit: cover;
+  filter: blur(14px) saturate(1.25);
+  z-index: 0;
+}
+
+.w-booking-backdrop-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, rgba(6, 24, 41, 0.52) 0%, rgba(10, 37, 64, 0.64) 100%);
+  z-index: 1;
+}
+
+.w-steps-glass {
+  display: inline-flex;
+  padding: 0.65rem 1.15rem;
+  border-radius: 999px;
+  background: var(--lg-dark);
+  backdrop-filter: blur(16px) saturate(185%);
+  -webkit-backdrop-filter: blur(16px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: var(--lg-sh-dark);
+}
+
+.w-steps-glass .w-step {
+  color: rgba(255, 255, 255, 0.72);
+}
+.w-steps-glass .w-step.is-active {
+  color: #ffffff;
+}
+.w-steps-glass .w-step.is-active .w-step-dot {
+  background-color: var(--w-coral-500);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.w-steps-glass .w-step.is-done {
+  color: #99f6e4;
+}
+
+/* Form Controls */
+.w-input,
+.w-select,
+.w-textarea,
+.w-stepper {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 2px 10px -4px rgba(10, 37, 64, 0.12),
+    0 0 0 1px rgba(10, 37, 64, 0.08),
+    inset 0 1px 0 #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   10. AUTH — Full-Bleed Destination Photo with Dual Glass Panels
+   -------------------------------------------------------------------------- */
+.w-auth-full-photo {
+  position: relative;
+  min-height: 100vh;
+  padding-top: 6rem;
+  overflow: hidden;
+  background-color: var(--w-ocean-950);
+}
+
+.w-auth-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.w-auth-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, rgba(6, 24, 41, 0.42) 0%, rgba(10, 37, 64, 0.56) 100%);
+  z-index: 1;
+}
+
+.w-auth-full-photo .w-auth-visual {
+  background: transparent;
+  justify-content: center;
+  z-index: 2;
+}
+.w-auth-full-photo .w-auth-visual::after {
+  display: none;
+}
+
+.w-auth-glass-slab {
+  max-width: 480px;
+  padding: 2.25rem;
+  border-radius: 26px;
+  background: var(--lg-dark);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: var(--lg-sh-dark);
+}
+
+.w-auth-full-photo .w-auth-panel {
+  background: transparent;
+  position: relative;
+  z-index: 2;
+}
+
+.w-auth-full-photo .w-auth-card {
+  background: linear-gradient(
+    152deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.58) 100%
+  );
+  backdrop-filter: blur(var(--lg-blur-strong)) saturate(200%);
+  -webkit-backdrop-filter: blur(var(--lg-blur-strong)) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 26px;
+  box-shadow:
+    0 28px 64px -16px rgba(4, 14, 28, 0.46),
+    var(--lg-rim-light);
+}
+
+.w-auth-tabs {
+  background: rgba(10, 37, 64, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+}
+.w-auth-tab {
+  border-radius: 999px;
+}
+.w-auth-tab.is-active {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 12px -4px rgba(10, 37, 64, 0.2), inset 0 1px 0 #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   11. FOOTER, OFFCANVAS, MODALS & TOAST
+   -------------------------------------------------------------------------- */
+.w-footer {
+  background:
+    radial-gradient(40rem 24rem at 12% 0%, rgba(45, 118, 178, 0.32), transparent 62%),
+    radial-gradient(36rem 22rem at 92% 85%, rgba(232, 106, 74, 0.22), transparent 60%),
+    #061829;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.w-footer-grid {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  padding: 2.25rem;
+  box-shadow: var(--lg-rim-dark);
+}
+
+.w-footer-bottom {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+  padding: 0.9rem 1.4rem;
+  margin-top: 1.25rem;
+}
+
+.offcanvas {
+  background: linear-gradient(
+    158deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(240, 246, 252, 0.72) 100%
+  ) !important;
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.modal-content {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(242, 246, 252, 0.74) 100%
+  );
+  backdrop-filter: blur(28px) saturate(195%);
+  -webkit-backdrop-filter: blur(28px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  border-radius: 24px;
+  box-shadow: 0 28px 64px -14px rgba(6, 24, 41, 0.36);
+}
+
+.modal-backdrop.show {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.w-toast {
+  background: var(--lg-dark-strong);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 999px;
+  box-shadow: var(--lg-sh-dark);
+}
+
+/* --------------------------------------------------------------------------
+   12. BROWSER FALLBACK & REDUCED MOTION
+   -------------------------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .w-nav,
+  .w-search-bar,
+  .w-profile-menu,
+  .w-filter-sidebar,
+  .w-panel,
+  .w-sticky-book,
+  .w-meta-box,
+  .w-booking-card,
+  .w-auth-card,
+  .modal-content,
+  .offcanvas {
+    background: rgba(255, 255, 255, 0.96) !important;
+  }
+
+  .w-nav.is-over-hero,
+  .w-trip-card-glass-body,
+  .w-detail-hero-glass,
+  .w-quote-card,
+  .w-auth-glass-slab,
+  .w-cta-banner-content,
+  .w-steps-glass,
+  .w-toast {
+    background: rgba(8, 28, 52, 0.9) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-btn-coral::before,
+  .w-btn-ocean::before,
+  .w-btn-glass::before {
+    display: none;
+  }
+}

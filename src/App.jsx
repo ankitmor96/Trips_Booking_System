@@ -1,65 +1,74 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom"
-import MainLayout from "./routes/MainLayout"
-import CarouselComponent from "./components/pages/Home"
+import { lazy, Suspense } from 'react';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import MainLayout from './routes/MainLayout';
+import Home from './components/pages/Home';
+import TripDetails from './components/pages/TripDetails';
+import Auth from './components/pages/Login';
+import Booking from './components/pages/Booking';
+import MyBooking from './components/pages/MyBooking';
+import ProtectedRoute from './routes/ProtectedRoutes';
+import Loader from './components/ui/Loder';
+import ErrorPage from './components/ui/Error';
 
-import TripDetails from "./components/pages/TripDetails";
-import Auth from "./components/pages/Login.jsx";
-import { lazy, Suspense } from "react";
-import Loader from "./components/ui/Loder.jsx";
-import Booking from "./components/pages/Booking.jsx";
-import ProtectedRoute from "./routes/ProtectedRoutes.jsx";
-import MyBooking from "./components/pages/MyBooking.jsx";
+const Trips = lazy(() => import('./components/pages/Trips'));
 
-
-const Trips = lazy(() => import("./components/pages/Trips.jsx"));
-
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <MainLayout />,
+    errorElement: <ErrorPage />,
+    children: [
+      {
+        index: true,
+        element: <Home />,
+      },
+      {
+        path: 'trips',
+        element: (
+          <Suspense fallback={<Loader label="Loading destinations..." />}>
+            <Trips />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'trips/:id',
+        element: <TripDetails />,
+      },
+      {
+        path: 'auth',
+        element: <Auth />,
+      },
+      {
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: 'booking/:id',
+            element: <Booking />,
+          },
+          {
+            path: 'MyBooking',
+            element: <MyBooking />,
+          },
+          {
+            path: 'my-bookings',
+            element: <MyBooking />,
+          },
+        ],
+      },
+      {
+        path: '*',
+        element: <ErrorPage />,
+      },
+    ],
+  },
+]);
 
 const App = () => {
-  const router = createBrowserRouter([
-    {
-      path: "/",
-      element: <MainLayout />,
-      children: [
-        {
-          index: true,
-          element: <CarouselComponent />
-        },
-        {
-          path: "trips",
-          element: <Trips />
-        },
-        {
-          path: "trips/:id",
-          element: <TripDetails />
-        },
-        {
-          path: "auth",
-          element: <Auth />
-        },
-        {
-          element: <ProtectedRoute />,
-          children: [
-            {
-              path: "booking/:id",
-              element: <Booking />
-            },
-            {
-              path:"MyBooking",
-              element: <MyBooking />
-            }
-          ],
-        },
-
-      ]
-    }
-  ]);
-
   return (
-    <Suspense fallback={<Loader />}>
+    <Suspense fallback={<Loader label="Loading Wanderly..." />}>
       <RouterProvider router={router} />
     </Suspense>
   );
 };
-
 
 export default App;
